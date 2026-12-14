@@ -97,13 +97,13 @@ All official files are available on the [**official releases page**](https://git
 
 ## Installation Guide
 
-### Root Installation (Magisk)
+### Root Installation (Magisk / KernelSU)
 
-**Requirements:** Magisk, the correct module ZIP for your architecture, and enough free storage.
+**Requirements:** Magisk or KernelSU, the correct module ZIP for your architecture, and enough free storage.
 
 1. Download the correct module ZIP from the [**official releases page**](https://github.com/Kitsuna31/revanced-extended/releases).
-2. Open the **Magisk** app and go to **Modules**.
-3. Tap **Install from storage** and select the ZIP.
+2. Open **Magisk** or **KernelSU Manager** and go to **Modules**.
+3. Tap **Install from storage** (Magisk) or **Install** (KernelSU) and select the ZIP.
 4. Wait until flashing finishes.
 5. **Reboot** your device.
 6. Open the Modules tab and confirm the module is enabled with no error.
@@ -111,19 +111,7 @@ All official files are available on the [**official releases page**](https://git
 
 **If the installer says the app is a system app:** the installer creates a temporary mount to hide the system copy, then asks you to **reboot and flash the same ZIP again**. Follow that instruction.
 
-### Root Installation (KernelSU)
-
-**Requirements:** KernelSU and the correct module ZIP for your architecture.
-
-1. Download the correct module ZIP from the [**official releases page**](https://github.com/Kitsuna31/revanced-extended/releases).
-2. Open **KernelSU Manager** and go to **Modules**.
-3. Tap **Install** and select the ZIP.
-4. Wait until installation finishes and **reboot** your device.
-5. Check that the module is enabled with no error, then open the app to confirm it works.
-
-**Important KernelSU setting:** if KernelSU's **Unmount modules** feature is enabled for YouTube or YouTube Music, the module mount is hidden and the patch will not work. The installer tries to configure a profile automatically; if it asks you to act, disable **Unmount modules** for the app and reboot or re-enable the module.
-
-**System app detected:** use the same steps as Magisk — **reboot and flash the module again**.
+**KernelSU note:** if KernelSU's **Unmount modules** feature is enabled for YouTube or YouTube Music, the module mount is hidden and the patch will not work. The installer tries to configure a profile automatically; if it asks you to act, disable **Unmount modules** for the app and reboot or re-enable the module.
 
 ### Non-Root Installation
 
