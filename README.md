@@ -8,7 +8,7 @@
 
 [![CI](https://github.com/Kitsuna31/revanced-extended/actions/workflows/ci.yml/badge.svg?event=schedule)](https://github.com/Kitsuna31/revanced-extended/actions/workflows/ci.yml)
 
-Get the [latest CI release](https://github.com/Kitsuna31/revanced-extended/releases/latest).
+Get the [**Latest CI Release**](https://github.com/Kitsuna31/revanced-extended/releases/latest).
 
 **ReVanced eXtended** is an unofficial, automated build project that patches **YouTube** and **YouTube Music** using [Morphe patches](https://github.com/MorpheApp/morphe-patches) and the [Morphe CLI](https://github.com/MorpheApp/morphe-cli). It produces either standalone patched APKs (non-root) or root modules (Magisk / KernelSU).
 
@@ -196,7 +196,7 @@ KernelSU uses the same installer as Magisk. If the app is detected as a system a
 **Steps**
 
 1. Download the standalone patched APK from the [official releases page](https://github.com/Kitsuna31/revanced-extended/releases).
-2. Install [MicroG for ReVanced/Morphe](https://github.com/MorpheApp/MicroG-RE) and open it once so Android registers it.
+2. Install [MicroG-RE](https://github.com/MorpheApp/MicroG-RE) and open it once so Android registers it.
 3. Install the patched APK using your file manager or package installer. If Android asks for permission to install unknown apps, allow it for the app you are using to open the APK.
 4. Open the patched YouTube or YouTube Music app.
 5. When prompted, sign in using MicroG. If the sign-in screen does not appear, open **MicroG settings** and add your Google account there first, then reopen the patched app.
@@ -372,7 +372,7 @@ Do not assume that every device supports every architecture. Most modern phones 
 
 - **Symptoms:** Flashing stops with an error in Magisk / KernelSU.
 - **Possible causes:** Wrong architecture (`ERROR: Wrong arch`), insufficient storage, corrupted ZIP, or unsupported root environment.
-- **Solutions:** Download the correct architecture ZIP from [releases](https://github.com/Kitsuna31/revanced-extended/releases), verify the file downloaded completely, free up storage, and check the root manager logs. The installer supports Magisk and KernelSU.
+- **Solutions:** Download the correct architecture ZIP from the [official releases page](https://github.com/Kitsuna31/revanced-extended/releases), verify the file downloaded completely, free up storage, and check the root manager logs. The installer supports Magisk and KernelSU.
 
 ### Module does not activate
 
