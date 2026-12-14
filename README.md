@@ -1,8 +1,7 @@
 > [!CAUTION]
-> **Do not download modules or APKs from third-party sources such as random websites found on Google, mirror sites, or unofficial Telegram channels. Many of them impersonate ReVanced / Morphe and distribute repackaged or malicious builds.**
+> **Only download ReVanced eXtended files from the official GitHub Releases page. Do not use random websites, mirrors, or unofficial Telegram channels — many of them impersonate ReVanced or Morphe and distribute repackaged or malicious builds.**
 >
-> Only download releases from the official repository:
-> [**Download Latest Releases**](https://github.com/Kitsuna31/revanced-extended/releases)
+> Official downloads: [**Download Latest Releases**](https://github.com/Kitsuna31/revanced-extended/releases)
 
 # ReVanced eXtended
 
@@ -10,10 +9,10 @@
 
 Get the [**Latest CI Release**](https://github.com/Kitsuna31/revanced-extended/releases/latest).
 
-**ReVanced eXtended** is an unofficial, automated build project that patches **YouTube** and **YouTube Music** using [Morphe patches](https://github.com/MorpheApp/morphe-patches) and the [Morphe CLI](https://github.com/MorpheApp/morphe-cli). It produces either standalone patched APKs (non-root) or root modules (Magisk / KernelSU).
+ReVanced eXtended is an unofficial project that automatically builds patched **YouTube** and **YouTube Music** apps using [Morphe patches](https://github.com/MorpheApp/morphe-patches) and the [Morphe CLI](https://github.com/MorpheApp/morphe-cli). It provides standalone APKs for non-root users and root modules for Magisk and KernelSU.
 
 > [!IMPORTANT]
-> ReVanced eXtended is **not** an official ReVanced or Morphe release and is not affiliated with or endorsed by the ReVanced or Morphe teams. Patches and CLI are provided by the Morphe project; this repository only automates downloading stock APKs, patching them, signing them and packaging the results. Report patch/CLI bugs to the Morphe project and builder/module bugs to this repository.
+> ReVanced eXtended is not an official ReVanced or Morphe release and is not endorsed by either team. Patches and the CLI come from the Morphe project. Report patch bugs to Morphe and builder/module bugs to this repository.
 
 ## Table of Contents
 
@@ -21,492 +20,299 @@ Get the [**Latest CI Release**](https://github.com/Kitsuna31/revanced-extended/r
 - [Features](#features)
 - [Download Guide](#download-guide)
 - [Installation Guide](#installation-guide)
-  - [Root Installation – Magisk](#a-root-installation--magisk)
-  - [Root Installation – KernelSU](#b-root-installation--kernelsu)
-  - [Non-Root Installation](#c-non-root-installation)
-- [How to Use the Installed Module](#how-to-use-the-installed-module)
+- [Using the Module](#using-the-module)
 - [Updating](#updating)
 - [Uninstallation](#uninstallation)
 - [Supported Architectures](#supported-architectures)
 - [Troubleshooting](#troubleshooting)
 - [FAQ](#faq)
-- [Configuration and Building (Optional)](#configuration-and-building-optional)
+- [Building from Source (Optional)](#building-from-source-optional)
 - [Credits](#credits)
 
 ## Introduction
 
 ReVanced eXtended provides:
 
-- **Patched YouTube** builds (`com.google.android.youtube`).
-- **Patched YouTube Music** builds (`com.google.android.apps.youtube.music`).
-- **Standalone APKs** for non-root users. These are installed like normal applications and require [MicroG](https://github.com/MorpheApp/MicroG-RE) for Google sign-in.
-- **Root modules** for Magisk and KernelSU. These keep the patched APK inside the root partition space and bind-mount it over the installed YouTube / YouTube Music application, so the application uses the patched APK without modifying the official APK stored in `/data`.
+- **Patched YouTube** and **patched YouTube Music**.
+- **Standalone APKs** (`.apk`) for non-root devices. These require [MicroG-RE](https://github.com/MorpheApp/MicroG-RE) for Google sign-in.
+- **Root modules** (`.zip`) for Magisk and KernelSU. These mount the patched app over the installed YouTube or YouTube Music app.
 
-### Root module vs. standalone APK
-
-| | Standalone APK | Root module (Magisk / KernelSU) |
+| | Standalone APK | Root module |
 |---|---|---|
-| Root required | No | Yes |
+| Root access | Not required | Required |
 | File type | `.apk` | `.zip` |
-| Installation method | Android package installer | Root manager module installer |
 | MicroG required | Yes | No |
-| Modifies/mounts system app files | No | Yes — bind-mounts the patched APK over `base.apk` |
-| Handles stock app version | No | Yes — can install the bundled stock version |
-| Reboot to apply | No | Yes |
-| Action button (enable/disable mount) | No | Yes |
+| Reboot required | No | Yes |
+| Handles the stock app version | No | Yes — can install the matching stock version |
+| Action button to enable/disable patching | No | Yes |
 
-### Compatibility and limitations
+### Important notes
 
-- The module requires the installed YouTube / YouTube Music version to **match** the version the module was built for. If the app is updated to a different version (for example by the Play Store), the module refuses to mount until a matching module is flashed. See [Troubleshooting](#troubleshooting).
-- Standalone APKs require a compatible MicroG build for sign-in. ReVanced eXtended does not include MicroG.
-- Root modules require **Magisk** or **KernelSU** (the installer checks for both) and a reboot.
-- Patches and application versions are provided by the Morphe project and the stock APK download sources. Not every app version is supported by every patch; builds default to the latest version supported by the included patches.
-- The module attempts to avoid obvious root-detection paths (for example, it stores the patched APK outside the module directory), but it does **not** guarantee that SafetyNet / Play Integrity checks will pass.
+- A root module only works when the installed app version matches the version the module was built for. If the app is updated by the Play Store, the module stops mounting until a matching module is flashed.
+- Root modules require Magisk or KernelSU and a reboot.
+- Standalone APKs require a compatible MicroG build for sign-in.
+- The module does not guarantee that SafetyNet or Play Integrity checks will pass.
 
 ## Features
 
-- **Latest patches** — patches are downloaded from the configured patches source at build time, so builds stay current with upstream Morphe releases.
-- **Smaller APKs** — unnecessary native libraries for other CPU architectures are stripped from build inputs, reducing the final size.
-- **Automated builds** — GitHub Actions builds the APKs and modules automatically on a schedule and publishes them as releases.
-- **Standalone APK support** — produces installable non-root APKs.
-- **Magisk support** — modules are installable and updatable through the Magisk app.
-- **KernelSU support** — modules are installable through KernelSU Manager, with KernelSU profile handling.
-- **Multiple CPU architectures** — builds for `arm64-v8a`, `arm-v7a`, `x86_64`, `x86`, or a universal variant.
-- **Automatic stock app handling** — modules can include the stock APK and install the correct stock version during flashing, including handling system-app conflicts and signature mismatches.
-- **Odex recompilation** — after installation, the patched app is compiled with Android's `speed-profile` compiler filter for faster startup and smoother performance.
-- **Module update mechanism** — modules built by CI include an `updateJson` entry so supported root managers can check for and download new module versions.
-- **Action button** — the module's action button in Magisk / KernelSU can disable and re-enable mounting without rebooting.
-- **Standalone or both** — configure per app whether to build `apk`, `module`, or `both`.
+- Latest patches downloaded automatically at build time.
+- Smaller APKs with unused native libraries removed.
+- Automated GitHub Actions builds and releases.
+- Standalone APKs for non-root users.
+- Root modules for Magisk and KernelSU.
+- Support for `arm64-v8a`, `arm-v7a`, `x86_64`, `x86`, and universal (`all`) builds.
+- Automatic stock app installation and handling during module flashing.
+- Faster startup through Android's `speed-profile` app compilation.
+- Module updates through supported root managers.
+- Action button to enable or disable module mounting without rebooting.
 
 ## Download Guide
 
-### Official source
-
-All official downloads are on the GitHub Releases page:
-
-[**Download Latest Releases**](https://github.com/Kitsuna31/revanced-extended/releases)
-
-Never use third-party sites, mirrors, or repacked modules.
+All official files are available on the [**official releases page**](https://github.com/Kitsuna31/revanced-extended/releases). Never use third-party sites or repacked files.
 
 ### File naming
 
-Releases contain files named after the app, brand, version, architecture and build type:
-
-| File pattern | Type | Description |
+| File | Type | Use |
 |---|---|---|
-| `youtube-morphe-v<version>-<arch>.apk` | Standalone APK | Patched YouTube for non-root installation |
-| `youtube-music-morphe-v<version>-<arch>.apk` | Standalone APK | Patched YouTube Music for non-root installation |
-| `youtube-morphe-module-v<version>-<arch>.zip` | Root module | Patched YouTube module for Magisk / KernelSU |
-| `youtube-music-morphe-module-v<version>-<arch>.zip` | Root module | Patched YouTube Music module for Magisk / KernelSU |
+| `youtube-morphe-v<version>-<arch>.apk` | APK | Patched YouTube, non-root |
+| `youtube-music-morphe-v<version>-<arch>.apk` | APK | Patched YouTube Music, non-root |
+| `youtube-morphe-module-v<version>-<arch>.zip` | Module | Patched YouTube, Magisk / KernelSU |
+| `youtube-music-morphe-module-v<version>-<arch>.zip` | Module | Patched YouTube Music, Magisk / KernelSU |
 
-> [!NOTE]
-> The exact file names depend on the configuration used for the release. `morphe` in the file name comes from the configured brand (`rv-brand = "Morphe"`). The `<version>` is the **stock application version** the build is based on (for example `20.x.x`), not the version of the build script. The module's `module.prop` also includes the patches version.
-
-### How to identify the right file
-
-- **`.apk`** files are standalone applications installed with Android's package installer. Use these if you are **not rooted**.
-- **`.zip`** files are Magisk / KernelSU modules. Use these if you are **rooted** and want an automatic bind-mount installation.
-- **YouTube** files start with `youtube-`.
-- **YouTube Music** files start with `youtube-music-`.
-- Root modules always contain `-module-` in the file name.
-- The architecture is the suffix before the file extension, for example `arm64-v8a`, `arm-v7a`, `x86_64`, `x86`, or `all`.
+- **`.apk`** files install like normal apps and are for **non-root** devices.
+- **`.zip`** files are root modules for **Magisk or KernelSU**.
+- Files starting with `youtube-music-` are for YouTube Music.
+- Files starting with `youtube-` are for YouTube.
+- `<version>` is the stock app version the build targets.
+- `<arch>` is the CPU architecture such as `arm64-v8a`, `arm-v7a`, `x86_64`, `x86`, or `all`.
 
 ### Which file should I download?
 
-| Your setup | Download |
+| Setup | Download |
 |---|---|
-| Rooted with Magisk, YouTube | `youtube-morphe-module-v<version>-<arch>.zip` for your architecture |
-| Rooted with Magisk, YouTube Music | `youtube-music-morphe-module-v<version>-<arch>.zip` for your architecture |
-| Rooted with KernelSU, YouTube | `youtube-morphe-module-v<version>-<arch>.zip` for your architecture |
-| Rooted with KernelSU, YouTube Music | `youtube-music-morphe-module-v<version>-<arch>.zip` for your architecture |
-| Not rooted, YouTube | `youtube-morphe-v<version>-<arch>.apk` + MicroG |
-| Not rooted, YouTube Music | `youtube-music-morphe-v<version>-<arch>.apk` + MicroG |
+| Rooted (Magisk or KernelSU), YouTube | `youtube-morphe-module-v<version>-<arch>.zip` |
+| Rooted (Magisk or KernelSU), YouTube Music | `youtube-music-morphe-module-v<version>-<arch>.zip` |
+| Not rooted, YouTube | `youtube-morphe-v<version>-<arch>.apk` + MicroG-RE |
+| Not rooted, YouTube Music | `youtube-music-morphe-v<version>-<arch>.apk` + MicroG-RE |
 
 ## Installation Guide
 
-### A. Root Installation – Magisk
+### Root Installation (Magisk)
 
-**Requirements**
+**Requirements:** Magisk, the correct module ZIP for your architecture, and enough free storage.
 
-- A device rooted with **Magisk**.
-- The correct module `.zip` for your device architecture and for the app you want to patch.
-- Enough free storage for the module.
+1. Download the correct module ZIP from the [**official releases page**](https://github.com/Kitsuna31/revanced-extended/releases).
+2. Open the **Magisk** app and go to **Modules**.
+3. Tap **Install from storage** and select the ZIP.
+4. Wait until flashing finishes.
+5. **Reboot** your device.
+6. Open the Modules tab and confirm the module is enabled with no error.
+7. Open YouTube or YouTube Music and confirm it works.
 
-**Steps**
+**If the installer says the app is a system app:** the installer creates a temporary mount to hide the system copy, then asks you to **reboot and flash the same ZIP again**. Follow that instruction.
 
-1. Download the correct module ZIP from the [official releases page](https://github.com/Kitsuna31/revanced-extended/releases).
-2. Open the **Magisk** app.
-3. Go to the **Modules** tab.
-4. Tap **Install from storage**.
-5. Select the downloaded module ZIP.
-6. Wait for Magisk to flash the module and finish its installer output.
-7. **Reboot** the device.
-8. After reboot, open the Modules tab and confirm the module is enabled and its description does not show an error.
-9. Open YouTube or YouTube Music and confirm it starts normally.
+### Root Installation (KernelSU)
 
-> [!NOTE]
-> If the module includes the stock app (the default `include-stock = "merged"`), the installer may update the installed app to the version the module was built for. If the installed app version does not match and no stock APK is bundled, flashing aborts with a version mismatch error.
+**Requirements:** KernelSU and the correct module ZIP for your architecture.
 
-**If the app is detected as a system app**
+1. Download the correct module ZIP from the [**official releases page**](https://github.com/Kitsuna31/revanced-extended/releases).
+2. Open **KernelSU Manager** and go to **Modules**.
+3. Tap **Install** and select the ZIP.
+4. Wait until installation finishes and **reboot** your device.
+5. Check that the module is enabled with no error, then open the app to confirm it works.
 
-The installer checks whether the app is installed in a system partition (`/system`, `/product`, etc.). If it is, the installer:
+**Important KernelSU setting:** if KernelSU's **Unmount modules** feature is enabled for YouTube or YouTube Music, the module mount is hidden and the patch will not work. The installer tries to configure a profile automatically; if it asks you to act, disable **Unmount modules** for the app and reboot or re-enable the module.
 
-1. Creates `/data/adb/post-fs-data.d/<package>-uninstall.sh` containing a temporary `tmpfs` mount over the original app directory.
-2. Prints a message telling you to **reboot and reflash the module**.
-3. Stops the installation.
+**System app detected:** use the same steps as Magisk — **reboot and flash the module again**.
 
-Follow the instruction: **reboot, then flash the same module ZIP again**. On the second run the system copy is hidden by the temporary mount and installation can continue.
+### Non-Root Installation
 
-### B. Root Installation – KernelSU
+**Requirements:** the correct APK for your architecture and [MicroG-RE](https://github.com/MorpheApp/MicroG-RE).
 
-**Requirements**
+1. Download the patched APK from the [**official releases page**](https://github.com/Kitsuna31/revanced-extended/releases).
+2. Install [MicroG-RE](https://github.com/MorpheApp/MicroG-RE) and open it once.
+3. Install the patched APK. Allow "install unknown apps" if Android asks.
+4. Open YouTube or YouTube Music and sign in with MicroG. If no sign-in prompt appears, add your Google account in MicroG settings and reopen the app.
 
-- A device rooted with **KernelSU**.
-- The correct module `.zip` for your device architecture.
+**Common issues:**
 
-**Steps**
+- **"App not installed" or signature conflict:** uninstall the official app first (back up important data), then try again. Builds with a changed package name may install alongside the official app.
+- **Sign-in fails:** open MicroG settings, check that your account is added, and allow MicroG to run in the background.
+- **App closes immediately:** make sure you downloaded the correct architecture and that the APK downloaded completely.
 
-1. Download the correct module ZIP from the [official releases page](https://github.com/Kitsuna31/revanced-extended/releases).
-2. Open **KernelSU Manager**.
-3. Go to the **Modules** tab.
-4. Tap **Install** and select the downloaded module ZIP.
-5. Wait for installation to finish.
-6. **Reboot** the device.
-7. Check the module list to verify the module is enabled and has no error in its description.
-8. Open the patched app to verify it works.
+## Using the Module
 
-**The "Unmount modules" setting**
+After flashing, the module stores the patched APK at `/data/adb/rvhc/` and mounts it over the installed app's `base.apk` when Android boots. The original app remains underneath; the module only overlays the patched APK at runtime.
 
-KernelSU has an **Unmount modules** feature that hides root/module mounts from selected applications. If that feature is enabled for YouTube or YouTube Music, the patched APK mount will be hidden from the app and the module will not work correctly.
+- **After a reboot:** the module waits for Android to finish starting, checks that the app version matches, then mounts the patched APK. The app is force-stopped so it opens with the patch active.
+- **Stock app handling:** if the module includes the stock APK, it installs the matching stock version during flashing when needed. If the installed version does not match and no stock APK is included, the module will not mount.
+- **Action button:** pressing the module's action button in Magisk or KernelSU disables or re-enables mounting immediately. When disabled, the module shows `Disabled by action` and stays disabled after reboot until you press the button again.
 
-The module installer attempts to configure a KernelSU profile for the app automatically. If that fails, it prints a message asking you to open your root manager and **disable "Unmount modules" for the affected app**. Do that, then reboot or re-enable the module.
+**Verify it is working:**
 
-**System app detection**
+- The module description should be normal, without `Version mismatch` or `Disabled by action`.
+- The app's patched features should be visible.
+- The action button output shows whether the patched APK is currently mounted.
 
-KernelSU uses the same installer as Magisk. If the app is detected as a system app, follow the same instruction as above: **reboot and flash the module again**.
-
-### C. Non-Root Installation
-
-**Requirements**
-
-- A non-rooted device.
-- The correct standalone patched APK (`.apk`) for your architecture.
-- [MicroG](https://github.com/MorpheApp/MicroG-RE) installed.
-
-**Steps**
-
-1. Download the standalone patched APK from the [official releases page](https://github.com/Kitsuna31/revanced-extended/releases).
-2. Install [MicroG-RE](https://github.com/MorpheApp/MicroG-RE) and open it once so Android registers it.
-3. Install the patched APK using your file manager or package installer. If Android asks for permission to install unknown apps, allow it for the app you are using to open the APK.
-4. Open the patched YouTube or YouTube Music app.
-5. When prompted, sign in using MicroG. If the sign-in screen does not appear, open **MicroG settings** and add your Google account there first, then reopen the patched app.
-
-**Common installation issues**
-
-- **"App not installed" / signature conflict** — if the official app is already installed and Android refuses the patched APK because of a signature or package conflict, uninstall the official app (back up anything important first) and try again. If the build uses a changed package name, it may install alongside the official app instead.
-- **Sign-in fails or Google services errors** — make sure MicroG is installed and allowed to run in the background; open MicroG settings and verify that the account is registered and that MicroG has the required permissions.
-- **App opens then closes** — verify you downloaded the APK matching your device architecture and that the download completed without corruption. Try downloading again from the official releases page.
-
-## How to Use the Installed Module
-
-This section explains what the root module actually does after installation. The behavior below is taken from the module scripts (`customize.sh`, `service.sh`, `action.sh`, `uninstall.sh`, `utils.sh`).
-
-### What happens during installation
-
-1. The module stops any previous mount and removes old updates/conflicts for the package if needed.
-2. It checks for a system-app install and, if found, creates the temporary `post-fs-data.d` mount script and asks you to reboot and reflash.
-3. It checks the installed app version against the module's target version:
-   - If the installed app already matches the module version, it does not reinstall the stock app.
-   - If the version does not match and the module contains a bundled stock APK, it installs that stock app version using Android's package manager (handling uninstall/retry paths for downgrade or incompatible-update errors).
-   - If the version does not match and no stock APK is bundled, installation aborts with a version mismatch error.
-4. It extracts the required native libraries from the stock APK into the installed app's native library directory when necessary.
-5. It moves the patched APK out of the module directory to:
-   ```
-   /data/adb/rvhc/<module-directory-name>.apk
-   ```
-   This keeps the patched APK outside `/data/adb/modules`, which helps avoid some root-detection checks.
-6. It sets the correct SELinux context and bind-mounts the patched APK over the installed application's `base.apk`.
-7. It force-stops the app, compiles it with `cmd package compile -m speed-profile -f` for better performance, and on KernelSU configures the KernelSU profile for the app.
-8. It removes the module's temporary `bin/` and `stock/` directories to save space and saves a backup of `module.prop` as `module.prop.orig`.
-
-### How the module works after reboot
-
-At every boot, the module's `service.sh` waits for the system to finish booting and for the package manager to become ready, then:
-
-- Checks that the app's native library directory exists. If it is missing or the installation is broken, the module description is updated with `⚠️ Needs reflash: 'Your installation got broken...'` and mounting is skipped.
-- Checks the installed app version. If it does not match the module's target version, it sets the description to `⚠️ Needs reflash: 'Version mismatch (installed:..., module:...)'` and does not mount.
-- Mounts the patched APK from `/data/adb/rvhc/<module-directory-name>.apk` over the app's `base.apk` using a bind mount.
-- Restores the normal module description from `module.prop.orig`.
-
-The original stock app remains installed underneath; the module only overlays the patched APK at runtime. This is why removing the module and rebooting restores the original application.
-
-### Module action button (enable / disable mounting)
-
-The module's **action button** in Magisk / KernelSU toggles the mount state immediately:
-
-- If the patched APK is currently **not mounted**, pressing the action button removes the `disabled_by_action` marker and mounts the patched APK right away. The output prints `- Enabled successfully` and lists the current mounts.
-- If the patched APK is currently **mounted**, pressing the action button creates the `disabled_by_action` marker, unmounts the patched APK, force-stops the app, and changes the module description to `⛔ Disabled by action`.
-
-While the `disabled_by_action` marker exists, `service.sh` skips mounting at boot, so the disabled state persists across reboots until you press the action button again. Pressing it again re-enables and mounts immediately.
-
-### How to verify the patched app is active
-
-- The module description in Magisk / KernelSU should show the normal description, not `⛔ Disabled by action` or a `⚠️ Needs reflash:` warning.
-- From a root shell, the module's action script checks `/proc/mounts` for a bind mount belonging to the app package. You can inspect the same information with a root shell command such as:
-  ```sh
-  su -M -c grep -F com.google.android.youtube /proc/mounts
-  ```
-  For YouTube Music, use `com.google.android.apps.youtube.music`.
-- Open the app and confirm that patched features are available. If the app behaves like the stock app, check the module description and the mount state.
-
-### Version mismatch behavior
-
-The module is built for a specific stock app version. If the installed app version changes (for example, Google Play updates YouTube), the module detects the mismatch and refuses to mount to avoid crashing or a broken app. The description shows:
-
-```
-⚠️ Needs reflash: 'Version mismatch (installed:<installed>, module:<module target>)'
-```
-
-To fix it, flash a newer module built for the installed version, or let a module that includes the bundled stock APK restore the matching version. Using [zygisk-detach](https://github.com/j-hc/zygisk-detach) prevents Play Store updates from breaking the module.
+**Version mismatch:** if the Play Store updates the original app, the module shows `Version mismatch` and stops mounting. Flash a module built for the installed version, or let a module with the bundled stock APK restore the matching version. Use [zygisk-detach](https://github.com/j-hc/zygisk-detach) to prevent Play Store updates.
 
 ## Updating
 
-### Root modules (Magisk / KernelSU)
+### Root modules
 
-**Updating through the root manager**
-
-Modules produced by the official CI builds include an `updateJson` entry in `module.prop` pointing to the repository's update JSON. If your root manager supports module update checks, open the Modules tab and use the update option to download and install the latest version.
-
-> [!NOTE]
-> Module updates require the module to have been built with `enable-module-update = true` **and** with a GitHub repository context. Local builds disable module updates (`You are building locally. Module updates will not be enabled.`), so locally built modules have no `updateJson` and must be updated manually.
-
-**Updating manually**
-
-1. Download the new module ZIP from the [official releases page](https://github.com/Kitsuna31/revanced-extended/releases).
-2. Flash it over the existing module in Magisk / KernelSU (do not remove the old module first unless instructed).
-3. Reboot.
-
-**Compatibility with the installed app**
-
-- Update the module to a build that matches the installed app version. If the installed app is older/newer than the module target, flash a module containing the matching stock APK or update the stock app first.
-- If the Play Store has already updated the original app, the module will show a version-mismatch warning after reboot. Flashing a module for that app version fixes it.
-- **Risks of Play Store updates:** for root modules, a Play Store update changes the underlying stock app version, which breaks the version check and stops the module from mounting. Block automatic updates for YouTube and YouTube Music with [zygisk-detach](https://github.com/j-hc/zygisk-detach) or disable Play Store auto-update for those apps.
+- **Through the root manager:** CI-built modules include update information and can be updated from the Modules tab of Magisk or KernelSU if the manager supports it. Locally built modules do not include update information.
+- **Manually:** download the newest module ZIP from the [**official releases page**](https://github.com/Kitsuna31/revanced-extended/releases), flash it over the existing module, and reboot.
+- **Compatibility:** use a module that matches the installed YouTube or YouTube Music version. A Play Store update changes the stock version and causes a version mismatch; flash a matching module or block auto-updates with [zygisk-detach](https://github.com/j-hc/zygisk-detach).
 
 ### Non-root APKs
 
-1. Download the newer standalone APK from the [official releases page](https://github.com/Kitsuna31/revanced-extended/releases).
+1. Download the newer APK from the [**official releases page**](https://github.com/Kitsuna31/revanced-extended/releases).
 2. Install it over the existing patched app.
-3. If Android refuses the update because of a signature/package mismatch or you need to move to a different package name, uninstall the old patched APK first and then install the new one. Uninstalling removes local app data, so back up anything you need first.
+3. If Android refuses the update because of a signature or package conflict, uninstall the old patched APK first. This removes app data, so back up anything important.
 
-**Play Store risks for non-root builds**
-
-Keep Play Store auto-updates in mind if you use the original app or a build with the original package name. A Play Store update to the original YouTube / YouTube Music app can attempt to replace or conflict with the patched app. Disable Play Store auto-updates for the app, or use [zygisk-detach](https://github.com/j-hc/zygisk-detach) (for rooted devices).
+Keep Play Store auto-updates disabled for YouTube and YouTube Music to avoid conflicts with the patched app.
 
 ## Uninstallation
 
-### Root modules – Magisk / KernelSU
+### Root modules (Magisk / KernelSU)
 
 1. Open **Magisk** or **KernelSU Manager**.
-2. Go to the **Modules** tab.
-3. Locate the ReVanced eXtended module (for example YouTube Morphe or YouTube Music Morphe).
-4. Tap **Remove** / **Uninstall**.
-5. **Reboot** the device.
-6. Open the original YouTube / YouTube Music app and confirm it works normally.
+2. Go to **Modules** and select the ReVanced eXtended module.
+3. Tap **Remove** or **Uninstall**.
+4. **Reboot** your device.
+5. Open the original YouTube or YouTube Music app and confirm it works normally.
 
-During uninstallation, the module's `uninstall.sh` removes:
-
-- `/data/adb/rvhc/<module-directory-name>.apk`
-- `/data/adb/rvhc` (if empty)
-- `/data/adb/post-fs-data.d/<package>-uninstall.sh` (if it was created for a system-app install)
-
-The bind mount disappears after reboot, so the original installed (stock) app becomes active again. If the module installed a bundled stock version during flashing, that stock version remains installed and is what you will see after uninstalling the module.
-
-> [!NOTE]
-> For apps originally installed as system apps, the temporary `tmpfs` script is removed by `uninstall.sh`; a reboot is required for the original system app to be visible again. If the app still does not behave normally after a reboot, reinstall the official app from Play Store.
+Uninstalling removes the stored patched APK from `/data/adb/rvhc/` and any temporary system-app script. After rebooting, the original installed app is active again. If the module installed a stock version during flashing, that stock version remains. If the app still misbehaves, reinstall the official app from the Play Store.
 
 ### Non-root APKs
 
-1. Open **Android Settings**.
-2. Navigate to **Apps** (or Apps & notifications).
-3. Select the patched YouTube / YouTube Music app.
-4. Tap **Uninstall**.
+1. Open **Android Settings → Apps**.
+2. Select the patched YouTube or YouTube Music app.
+3. Tap **Uninstall**.
 
 ## Supported Architectures
 
-The architecture determines which CPU instruction set the patched APK and its native libraries support. Choosing the wrong architecture can cause installation failure, crashes, or an "App not installed" error.
-
-### Configuration options
-
 | Option | Meaning |
 |---|---|
-| `all` | Builds a single variant marked `all`, using the universal/all-architecture stock APK from the download source. |
-| `both` | Builds two variants in one run: `arm64-v8a` and `arm-v7a`. |
-| `arm64-v8a` | 64-bit ARM. Used by almost all modern Android phones. |
-| `arm-v7a` | 32-bit ARM. Used by older or 32-bit-only Android devices. |
-| `x86_64` | 64-bit x86. Mainly Android emulators and rare x86 devices. |
-| `x86` | 32-bit x86. Mainly older Android emulators. |
+| `all` | One universal build using the all-architecture stock APK |
+| `both` | Builds both `arm64-v8a` and `arm-v7a` |
+| `arm64-v8a` | 64-bit ARM — most modern phones |
+| `arm-v7a` | 32-bit ARM — older or 32-bit devices |
+| `x86_64` | 64-bit x86 — mostly emulators |
+| `x86` | 32-bit x86 — older emulators |
 
-The module installer checks the device architecture against the module architecture for ARM builds (`arm64` vs `arm`) and aborts with `ERROR: Wrong arch` if they do not match.
+To check your device architecture, use a device-info app or run:
 
-### How to find your device architecture
+```sh
+getprop ro.product.cpu.abi
+```
 
-- Install a device-info app and look for **CPU ABI / supported ABIs**, or
-- In a terminal app (or via ADB) run:
-  ```sh
-  getprop ro.product.cpu.abi
-  getprop ro.product.cpu.abilist
-  ```
-
-Typical results:
-
-- `arm64-v8a` → download the `arm64-v8a` build.
-- `armeabi-v7a` → download the `arm-v7a` build.
-- `x86_64` → download the `x86_64` build.
-- `x86` → download the `x86` build.
-
-Do not assume that every device supports every architecture. Most modern phones are `arm64-v8a`; only use `arm-v7a` on devices that lack 64-bit support.
+Use `arm64-v8a` for `arm64-v8a`, `arm-v7a` for `armeabi-v7a`, and the matching name for `x86` or `x86_64`. Choosing the wrong architecture can cause installation errors or crashes. Do not assume every device supports every architecture.
 
 ## Troubleshooting
 
-### Module installation failed
+**Module installation fails**
 
-- **Symptoms:** Flashing stops with an error in Magisk / KernelSU.
-- **Possible causes:** Wrong architecture (`ERROR: Wrong arch`), insufficient storage, corrupted ZIP, or unsupported root environment.
-- **Solutions:** Download the correct architecture ZIP from the [official releases page](https://github.com/Kitsuna31/revanced-extended/releases), verify the file downloaded completely, free up storage, and check the root manager logs. The installer supports Magisk and KernelSU.
+- *Causes:* wrong architecture, low storage, corrupted ZIP, or unsupported root manager.
+- *Fix:* download the correct architecture, check free storage, re-download the ZIP, and check the root manager log.
 
-### Module does not activate
+**Module does not activate**
 
-- **Symptoms:** App still behaves like the stock app; module description shows `⛔ Disabled by action`, or mounting is missing.
-- **Possible causes:** Module was disabled using the action button (`disabled_by_action` marker exists), module is disabled in the root manager, or the app is not installed.
-- **Solutions:** Press the module's **action button** to re-enable mounting (it should print `- Enabled successfully`). Check that the module is enabled in Magisk / KernelSU. If the description shows `⚠️ Needs reflash: 'App not installed...'`, install YouTube / YouTube Music and reboot or reflash the module.
+- *Causes:* module disabled in the manager, disabled through the action button, or the app is not installed.
+- *Fix:* enable the module, press the **action button** to re-enable mounting, and make sure YouTube or YouTube Music is installed.
 
-### Patched application does not open or crashes
+**App crashes or does not open**
 
-- **Symptoms:** YouTube / YouTube Music closes immediately or shows a broken UI.
-- **Possible causes:** Version mismatch, wrong architecture, missing native libraries, or corrupted APK.
-- **Solutions:** Check the module description in Magisk / KernelSU for `⚠️ Needs reflash:` messages. If it reports `Version mismatch`, flash a module matching the installed app version. If it reports `Your installation got broken`, reflash the module with the correct architecture. For non-root APKs, download the correct architecture again from the official releases page. Try clearing the app cache, and make sure MicroG is installed for non-root builds.
+- *Causes:* version mismatch, wrong architecture, missing native libraries, or a corrupted APK.
+- *Fix:* check the module description for a `Version mismatch` or reflash warning, flash the correct version/architecture, or reinstall the standalone APK. For non-root builds, make sure MicroG is installed.
 
-### System app detected
+**System app detected**
 
-- **Symptoms:** Installer prints that the app was detected as a system app, creates an uninstall script, and tells you to reboot and reflash.
-- **Possible cause:** YouTube / YouTube Music is preinstalled in a system partition.
-- **Solution:** Reboot the device, then flash the same module ZIP again. The installer creates `/data/adb/post-fs-data.d/<package>-uninstall.sh` to temporarily hide the system copy on boot. If installation still fails, check that the script exists and that `/data/adb/post-fs-data.d` is writable by root.
+- *Cause:* the app is preinstalled in a system partition.
+- *Fix:* reboot, then flash the same module ZIP again. The installer creates a temporary script to hide the system copy during the second attempt.
 
-### KernelSU mounting problems
+**KernelSU mounting problems**
 
-- **Symptoms:** Module is installed but the patched APK is not active, or the installer prints a message about `Unmount modules`.
-- **Possible cause:** KernelSU's "Unmount modules" feature hides module mounts from the app.
-- **Solution:** Open KernelSU Manager, disable **Unmount modules** for the YouTube / YouTube Music app, and reboot or toggle the module with its action button. The installer tries to apply a KernelSU profile automatically; if it prints a failure message, follow the on-screen instruction.
+- *Cause:* KernelSU's **Unmount modules** setting hides the module mount from the app.
+- *Fix:* disable **Unmount modules** for YouTube or YouTube Music, then reboot or toggle the module with its action button.
 
-### MicroG sign-in problems
+**MicroG sign-in problems**
 
-- **Symptoms:** The patched app opens but Google sign-in fails, or the account screen does not appear.
-- **Possible causes:** MicroG is not installed, was not opened once, lacks permissions, or no account was added.
-- **Solution:** Install [MicroG-RE](https://github.com/MorpheApp/MicroG-RE), open MicroG settings, add/verify your Google account, and allow MicroG to run in the background. Then reopen the patched app and sign in. Make sure you downloaded the standalone APK, not a root module, if you are not rooted.
+- *Fix:* install [MicroG-RE](https://github.com/MorpheApp/MicroG-RE), open its settings, add your Google account, allow background activity, and reopen the app.
 
-### Play Store overwrites the patched app
+**Play Store overwrites or breaks the patched app**
 
-- **Symptoms:** After a Play Store update, the app reverts to stock or the module stops working with a version mismatch.
-- **Possible cause:** Google Play automatically updated YouTube / YouTube Music, changing the stock app version.
-- **Solution:** Disable automatic updates for YouTube and YouTube Music in Play Store, or use [zygisk-detach](https://github.com/j-hc/zygisk-detach) on rooted devices. Then flash a module matching the installed version if needed.
+- *Fix:* disable Play Store auto-updates for YouTube and YouTube Music, or use [zygisk-detach](https://github.com/j-hc/zygisk-detach) on rooted devices. After an update, flash a module matching the installed version.
 
-### Incorrect architecture
+**Version mismatch**
 
-- **Symptoms:** `ERROR: Wrong arch` during module flashing, "App wasn't installed" on Android, or immediate crashes for APKs.
-- **Possible cause:** Downloaded a build for a different CPU architecture than your device.
-- **Solution:** Check `getprop ro.product.cpu.abi` and download the matching architecture. For most phones this is `arm64-v8a`.
+- *Symptoms:* the module description shows `Version mismatch` and the module does not mount.
+- *Fix:* flash a module built for the installed app version, or use a module with the bundled stock APK. Block future updates with [zygisk-detach](https://github.com/j-hc/zygisk-detach).
 
-### Version mismatch
+**Module update not available**
 
-- **Symptoms:** Module description shows `⚠️ Needs reflash: 'Version mismatch (installed:..., module:...)'` and the module does not mount.
-- **Possible cause:** The installed YouTube / YouTube Music version differs from the version the module was built for.
-- **Solution:** Download a module built for the installed app version and flash it. Modules that include the stock APK (default `include-stock = "merged"`) can install their own stock version during flashing; modules with `include-stock = "disable"` require the app to already be at the matching version. To avoid future mismatches, block Play Store updates with [zygisk-detach](https://github.com/j-hc/zygisk-detach).
+- *Cause:* the module was built locally, the root manager does not support module updates, or there is no network access.
+- *Fix:* download the latest ZIP from the [**official releases page**](https://github.com/Kitsuna31/revanced-extended/releases) and flash it manually.
 
-### Module update problems
+**Original app not restored after uninstalling**
 
-- **Symptoms:** Root manager does not show an update for the module, or updating fails.
-- **Possible causes:** The module was built locally (no `updateJson`), the root manager does not support `updateJson`, or there is no network access to the update JSON.
-- **Solution:** Download the newest module ZIP from the official releases page and flash it over the installed module. Locally built modules intentionally have module updates disabled.
-
-### Original application not restored after uninstalling
-
-- **Symptoms:** After removing the module and rebooting, the app still behaves unexpectedly.
-- **Possible cause:** The device has not been rebooted after removing the module, or the temporary system-app `post-fs-data.d` script was still active.
-- **Solution:** Reboot once more and confirm the module is gone from the root manager. The module's `uninstall.sh` removes the stored patched APK, `/data/adb/rvhc`, and the `post-fs-data.d/<package>-uninstall.sh` script. If the app is still broken, reinstall the official YouTube / YouTube Music app from Play Store.
+- *Fix:* reboot again and confirm the module is removed. The uninstaller removes `/data/adb/rvhc/` and the temporary system-app script. If needed, reinstall the official app from the Play Store.
 
 ## FAQ
 
-**Do I need root access?**
-Only for the module (`.zip`) builds. If you do not have root, use the standalone APK (`.apk`) together with [MicroG](https://github.com/MorpheApp/MicroG-RE).
+**Do I need root?**
+Only for modules (`.zip`). Without root, use the standalone APK and [MicroG-RE](https://github.com/MorpheApp/MicroG-RE).
 
 **What is the difference between an APK and a module?**
-An APK is a normal Android application you install directly. A module is a Magisk / KernelSU ZIP that bind-mounts the patched APK over the installed original app; it requires root and a reboot.
+An APK is a normal app you install directly. A module is a Magisk/KernelSU ZIP that mounts the patched APK over the official app; it needs root and a reboot.
 
 **Should I use Magisk or KernelSU?**
-ReVanced eXtended supports both. Use whichever root solution your device already uses. KernelSU users should be aware of the "Unmount modules" setting described above.
+Either is supported. Use the root solution already installed on your device.
 
 **Do I need MicroG?**
-Yes for standalone non-root APKs. Root modules replace/mount over the real app and do not need MicroG.
+Yes for standalone APKs. Root modules do not need MicroG.
 
 **How do I update?**
-For root modules, use your root manager's module updater if available or flash a newer ZIP manually, then reboot. For standalone APKs, install the newer APK over the existing one (uninstall first if Android reports a conflict). Always download from the [official releases page](https://github.com/Kitsuna31/revanced-extended/releases).
+Use your root manager's module updater or flash a newer ZIP for modules. For APKs, install the newer APK over the old one. Always download from the [**official releases page**](https://github.com/Kitsuna31/revanced-extended/releases).
 
 **How do I uninstall?**
-Remove the module in Magisk / KernelSU and reboot. For standalone APKs, uninstall the app from Android Settings → Apps.
+Remove the module in Magisk/KernelSU and reboot, or uninstall the APK from Android Settings → Apps.
 
 **Which architecture should I download?**
-Check your device's CPU ABI (for example with `getprop ro.product.cpu.abi`). Most modern phones are `arm64-v8a`; older/32-bit devices are `arm-v7a`; emulators may be `x86_64` or `x86`.
+Check your device's CPU ABI; most modern phones use `arm64-v8a`. See [Supported Architectures](#supported-architectures).
 
-**Why does the module require a reboot?**
-The module's boot service (`service.sh`) waits for Android to finish booting and then applies the bind mount from `/data/adb/rvhc/<module>.apk` over the app's `base.apk`. Rebooting also finalizes system-app handling and root-manager module activation.
+**Which YouTube version is required?**
+There is no fixed version in this repository. `version = "auto"` selects the newest version supported by the included patches during the build. Check the `<version>` in the release file name or module info.
 
-**Can Play Store update the original app?**
-Yes, and you should prevent it. For root modules, a Play Store update changes the stock app version and causes a `Version mismatch` until you flash a matching module. Use [zygisk-detach](https://github.com/j-hc/zygisk-detach) or disable auto-updates in Play Store.
+**Why does the module need a reboot?**
+The module mounts the patched APK when Android starts, and system-app handling and root-manager activation finish after a reboot.
+
+**Can the Play Store update the original app?**
+Yes. A Play Store update causes a version mismatch for modules, so disable auto-updates or use [zygisk-detach](https://github.com/j-hc/zygisk-detach).
 
 **Where can I download official releases?**
-Only from the [**official releases page**](https://github.com/Kitsuna31/revanced-extended/releases). Never use third-party sites or mirrored modules.
+Only from the [**official releases page**](https://github.com/Kitsuna31/revanced-extended/releases). Never use third-party mirrors.
 
-## Configuration and Building (Optional)
+## Building from Source (Optional)
 
-This section is for users who want to build locally. Normal users only need the releases page.
+This section is for local builds only; normal users should use the releases page.
 
-### Requirements
-
-- `bash`, `curl`, `jq`, `unzip`, `zip`
-- Java 21
-
-### Build commands
+**Requirements:** `bash`, `curl`, `jq`, `unzip`, `zip`, and Java 21.
 
 ```sh
 ./build.sh              # uses config.toml
 ./build.sh other.toml   # uses a custom config
-./build.sh clean        # removes temp/, build/ and build.md
+./build.sh clean        # removes temp/, build/, and build.md
 ```
 
-Outputs are placed in `build/`:
+Outputs are placed in `build/`. On Termux, use `./build-termux.sh`.
 
-- `youtube-morphe-v<version>-<arch>.apk` / `youtube-music-morphe-v<version>-<arch>.apk`
-- `youtube-morphe-module-v<version>-<arch>.zip` / `youtube-music-morphe-module-v<version>-<arch>.zip`
-
-On Termux, `./build-termux.sh` can set up the environment and run the build.
-
-### Configuration reference
-
-The main configuration is in `config.toml`. See [CONFIG.md](CONFIG.md) for all available keys and examples.
-
-Common options:
-
-- **Global:** `enable-module-update`, `patches-source`, `cli-source`, `rv-brand`, `patches-version`, `cli-version`, `compression-level`, `remove-rv-integrations-checks`, `parallel-jobs`.
-- **Per app:** `enabled`, `build-mode`, `arch`, `version`, `included-patches`, `excluded-patches`, `exclusive-patches`, `patcher-args`, `app-name`, `module-prop-name`, `include-stock`.
-- **Download sources:** `apkmirror-dlurl`, `uptodown-dlurl`, `archive-dlurl`, `direct-dlurl`.
-
-> [!NOTE]
-> The builder handles the MicroG-related patch automatically for each build mode; manually including or excluding the MicroG patch is ignored with a warning. Local builds also disable the module `updateJson` mechanism.
+Configuration is in `config.toml`; see [CONFIG.md](CONFIG.md) for all options. Local builds have module updates disabled. The builder also handles the MicroG-related patch automatically; manually including or excluding it is ignored with a warning.
 
 ## Credits
 
-[j-hc](https://github.com/j-hc) for [zygisk-detach](https://github.com/j-hc/zygisk-detach) and the [script on which this is based on](https://github.com/j-hc/revanced-magisk-module).
+[j-hc](https://github.com/j-hc) for [zygisk-detach](https://github.com/j-hc/zygisk-detach) and the [script this project is based on](https://github.com/j-hc/revanced-magisk-module).
 
-[Morphe Team](https://github.com/MorpheApp) for [MicroG](https://github.com/MorpheApp/MicroG-RE), [patches](https://github.com/MorpheApp/morphe-patches) and [CLI](https://github.com/MorpheApp/morphe-cli).
+[Morphe Team](https://github.com/MorpheApp) for [MicroG](https://github.com/MorpheApp/MicroG-RE), [patches](https://github.com/MorpheApp/morphe-patches), and [CLI](https://github.com/MorpheApp/morphe-cli).
 
-[Gnad Gnaoh](https://github.com/gnadgnaoh) for helping me figure some stuff out.
+[Gnad Gnaoh](https://github.com/gnadgnaoh) for helping figure out some parts of the project.
