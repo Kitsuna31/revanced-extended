@@ -2,7 +2,7 @@
 > **Do not download modules or APKs from third-party sources such as random websites found on Google, mirror sites, or unofficial Telegram channels. Many of them impersonate ReVanced / Morphe and distribute repackaged or malicious builds.**
 >
 > Only download releases from the official repository:
-> **https://github.com/Kitsuna31/revanced-extended/releases**
+> [**Download Latest Releases**](https://github.com/Kitsuna31/revanced-extended/releases)
 
 # ReVanced eXtended
 
@@ -84,7 +84,7 @@ ReVanced eXtended provides:
 
 All official downloads are on the GitHub Releases page:
 
-**https://github.com/Kitsuna31/revanced-extended/releases**
+[**Download Latest Releases**](https://github.com/Kitsuna31/revanced-extended/releases)
 
 Never use third-party sites, mirrors, or repacked modules.
 
@@ -464,7 +464,7 @@ The module's boot service (`service.sh`) waits for Android to finish booting and
 Yes, and you should prevent it. For root modules, a Play Store update changes the stock app version and causes a `Version mismatch` until you flash a matching module. Use [zygisk-detach](https://github.com/j-hc/zygisk-detach) or disable auto-updates in Play Store.
 
 **Where can I download official releases?**
-Only from: **https://github.com/Kitsuna31/revanced-extended/releases**. Never use third-party sites or mirrored modules.
+Only from the [**official releases page**](https://github.com/Kitsuna31/revanced-extended/releases). Never use third-party sites or mirrored modules.
 
 ## Configuration and Building (Optional)
 
